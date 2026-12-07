@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="18" fill="#FFF7ED" />
+  <rect x="2" y="2" width="60" height="60" rx="16" stroke="#FDBA74" stroke-width="2.5" />
+  <!-- Toe beans -->
+  <ellipse cx="16.5" cy="26.5" rx="5.5" ry="7.2" transform="rotate(-18 16.5 26.5)" fill="#F97316" />
+  <ellipse cx="26.5" cy="18.5" rx="5.3" ry="7.4" transform="rotate(-6 26.5 18.5)" fill="#F97316" />
+  <ellipse cx="37.5" cy="18.5" rx="5.3" ry="7.4" transform="rotate(6 37.5 18.5)" fill="#F97316" />
+  <ellipse cx="47.5" cy="26.5" rx="5.5" ry="7.2" transform="rotate(18 47.5 26.5)" fill="#F97316" />
+  <!-- Main paw pad -->
+  <path
+    d="M32 29.5 C23.5 29.5 17 37 17 44 C17 49.5 21.5 52.5 26.5 51.5 C29.2 51 30.8 50 32 50 C33.2 50 34.8 51 37.5 51.5 C42.5 52.5 47 49.5 47 44 C47 37 40.5 29.5 32 29.5 Z"
+    fill="#EA580C"
+  />
+  <!-- Soft highlight -->
+  <ellipse cx="28" cy="39" rx="4.5" ry="2.6" transform="rotate(-22 28 39)" fill="#FDBA74" opacity="0.55" />
+</svg>

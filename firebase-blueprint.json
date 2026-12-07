@@ -1,0 +1,276 @@
+{
+  "entities": {
+    "Card": {
+      "title": "Card",
+      "description": "A collaborative celebratory greeting card room stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "collabOpen": {
+          "type": "boolean"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "isShowcase": {
+          "type": "boolean"
+        },
+        "occasion": {
+          "type": "string",
+          "enum": ["birthday", "valentines", "anniversary", "celebration", "thankyou"]
+        },
+        "template": {
+          "type": "string",
+          "enum": ["tangerine-bash", "velvet-heart", "sunlit-editorial", "polaroid-memory", "midnight-toast", "botanical-note"]
+        },
+        "font": {
+          "type": "string",
+          "enum": [
+            "fraunces", "playfair", "fredoka", "pacifico", "caveat", "jakarta",
+            "dancing", "lobster", "sacramento", "abril", "patrick", "cormorant",
+            "greatvibes", "satisfy", "bricolage", "cookie", "courgette", "amatic"
+          ]
+        },
+        "palette": {
+          "type": "string",
+          "enum": [
+            "tangerine", "rosewood", "buttercream", "espresso", "sage", "cream",
+            "lavender", "sky", "coral", "berry", "matcha", "cobalt"
+          ]
+        },
+        "pattern": {
+          "type": "string",
+          "enum": ["plain", "dots", "hearts", "stripes", "stars"]
+        },
+        "textAlign": {
+          "type": "string",
+          "enum": ["left", "center"]
+        },
+        "animation": {
+          "type": "string",
+          "enum": ["confetti", "hearts", "confetti-hearts", "sparkles", "none"]
+        },
+        "recipient": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 50000
+        },
+        "sender": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "dateLabel": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "photoPreset": {
+          "type": "string",
+          "enum": ["none", "url", "cake-art", "roses-art", "cat-party", "starry-toast", "balloons-art", "coffee-note"]
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "photoCaption": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "photoFrame": {
+          "type": "string",
+          "enum": ["polaroid", "rounded", "arched"]
+        },
+        "songPreset": {
+          "type": "string",
+          "enum": ["none", "happy-birthday", "valentine-waltz", "party-chime", "lullaby"]
+        },
+        "songUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "songTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "songArtist": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "pages": {
+          "type": "array"
+        },
+        "stickers": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomId",
+        "ownerId",
+        "collabOpen",
+        "isPublic",
+        "isShowcase",
+        "occasion",
+        "template",
+        "font",
+        "palette",
+        "pattern",
+        "textAlign",
+        "animation",
+        "recipient",
+        "headline",
+        "message",
+        "sender",
+        "dateLabel",
+        "photoPreset",
+        "photoUrl",
+        "photoCaption",
+        "photoFrame",
+        "songPreset",
+        "songUrl",
+        "songTitle",
+        "songArtist",
+        "pages",
+        "stickers",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Wish": {
+      "title": "Wish",
+      "description": "A signed friend wish or celebratory letter attached to a card.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "authorColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "authorId", "authorName", "authorColor", "text", "createdAt"]
+    },
+    "Presence": {
+      "title": "Presence",
+      "description": "Live collaborator cursor, typing state, and burst trigger in a card room.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "cursorX": {
+          "type": "number"
+        },
+        "cursorY": {
+          "type": "number"
+        },
+        "cursorActive": {
+          "type": "boolean"
+        },
+        "typingField": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "burstKind": {
+          "type": "string",
+          "enum": ["confetti", "hearts", "confetti-hearts", "sparkles"]
+        },
+        "burstId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "burstWithMeow": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "color",
+        "cursorX",
+        "cursorY",
+        "cursorActive",
+        "typingField",
+        "burstKind",
+        "burstId",
+        "burstWithMeow",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/cards/{roomId}": {
+      "schema": { "$ref": "#/entities/Card" },
+      "description": "Collaborative greeting card rooms"
+    },
+    "/cards/{roomId}/wishes/{wishId}": {
+      "schema": { "$ref": "#/entities/Wish" },
+      "description": "Friend wishes and signatures on a card"
+    },
+    "/cards/{roomId}/presence/{userId}": {
+      "schema": { "$ref": "#/entities/Presence" },
+      "description": "Active collaborator cursors, typing indicators, and celebratory bursts"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "potpot",
+  "description": "potpot is a real-time collaborative greeting card and celebration message studio with live cursors, editable templates, custom fonts, and event animations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

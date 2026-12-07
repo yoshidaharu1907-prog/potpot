@@ -1,0 +1,335 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Boot connection check sentinel (non-PII empty doc)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Hardened Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidWishId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptionalHttpUrl(val) {
+      return val is string && val.size() <= 1000 && (val == '' || val.matches('^https?://.*'));
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'yoshidaharu1907@gmail.com';
+    }
+
+    function getParentCard(roomId) {
+      return get(/databases/$(database)/documents/cards/$(roomId));
+    }
+
+    function parentCardExists(roomId) {
+      return exists(/databases/$(database)/documents/cards/$(roomId));
+    }
+
+    function isValidSticker(st) {
+      return st is map &&
+        st.keys().hasAll(['id', 'kind', 'x', 'y', 'scale', 'rotation']) &&
+        st.keys().hasOnly(['id', 'kind', 'x', 'y', 'scale', 'rotation']) &&
+        st.id is string && st.id.size() >= 1 && st.id.size() <= 48 &&
+        st.kind in ['cat', 'cake', 'heart', 'balloon', 'sparkle', 'flower', 'gift', 'party'] &&
+        st.x is number && st.x >= 0 && st.x <= 100 &&
+        st.y is number && st.y >= 0 && st.y <= 100 &&
+        st.scale is number && st.scale >= 0.5 && st.scale <= 2.0 &&
+        st.rotation is number && st.rotation >= -180 && st.rotation <= 180;
+    }
+
+    function isValidCardPage(pg) {
+      return pg is map &&
+        pg.keys().hasAll([
+          'id', 'title', 'layout', 'palette', 'font', 'pattern', 'textAlign',
+          'headline', 'body', 'footerNote',
+          'photoPreset', 'photoUrl', 'photoCaption', 'photoFrame',
+          'songPreset', 'songUrl', 'songTitle', 'songArtist',
+          'videoPreset', 'videoUrl', 'videoTitle',
+          'voicemailMood', 'voicemailUrl', 'voicemailTitle', 'voicemailSender',
+          'voicemailDurationSec', 'voicemailWave'
+        ]) &&
+        pg.keys().hasOnly([
+          'id', 'title', 'layout', 'palette', 'font', 'pattern', 'textAlign',
+          'headline', 'body', 'footerNote',
+          'photoPreset', 'photoUrl', 'photoCaption', 'photoFrame',
+          'songPreset', 'songUrl', 'songTitle', 'songArtist',
+          'videoPreset', 'videoUrl', 'videoTitle',
+          'voicemailMood', 'voicemailUrl', 'voicemailTitle', 'voicemailSender',
+          'voicemailDurationSec', 'voicemailWave'
+        ]) &&
+        pg.id is string && pg.id.size() >= 1 && pg.id.size() <= 48 &&
+        pg.title is string && pg.title.size() <= 80 &&
+        pg.layout in ['cover-letter', 'photo-story', 'video-stage', 'voice-note', 'memory-spread'] &&
+        pg.palette in [
+          'tangerine', 'rosewood', 'buttercream', 'espresso', 'sage', 'cream',
+          'lavender', 'sky', 'coral', 'berry', 'matcha', 'cobalt'
+        ] &&
+        pg.font in [
+          'fraunces', 'playfair', 'fredoka', 'pacifico', 'caveat', 'jakarta',
+          'dancing', 'lobster', 'sacramento', 'abril', 'patrick', 'cormorant',
+          'greatvibes', 'satisfy', 'bricolage', 'cookie', 'courgette', 'amatic'
+        ] &&
+        pg.pattern in ['plain', 'dots', 'hearts', 'stripes', 'stars'] &&
+        pg.textAlign in ['left', 'center'] &&
+        pg.headline is string && pg.headline.size() <= 500 &&
+        pg.body is string && pg.body.size() <= 20000 &&
+        pg.footerNote is string && pg.footerNote.size() <= 300 &&
+        pg.photoPreset in ['none', 'url', 'cake-art', 'roses-art', 'cat-party', 'starry-toast', 'balloons-art', 'coffee-note'] &&
+        isOptionalHttpUrl(pg.photoUrl) &&
+        pg.photoCaption is string && pg.photoCaption.size() <= 300 &&
+        pg.photoFrame in ['polaroid', 'rounded', 'arched'] &&
+        pg.songPreset in ['none', 'happy-birthday', 'valentine-waltz', 'party-chime', 'lullaby'] &&
+        isOptionalHttpUrl(pg.songUrl) &&
+        pg.songTitle is string && pg.songTitle.size() <= 200 &&
+        pg.songArtist is string && pg.songArtist.size() <= 200 &&
+        pg.videoPreset in ['none', 'url', 'lantern-wish', 'sparkler-reel', 'local'] &&
+        isOptionalHttpUrl(pg.videoUrl) &&
+        pg.videoTitle is string && pg.videoTitle.size() <= 200 &&
+        pg.voicemailMood in ['none', 'birthday-cheer', 'sweet-purr', 'party-applause', 'cozy-greeting'] &&
+        isOptionalHttpUrl(pg.voicemailUrl) &&
+        pg.voicemailTitle is string && pg.voicemailTitle.size() <= 200 &&
+        pg.voicemailSender is string && pg.voicemailSender.size() <= 100 &&
+        pg.voicemailDurationSec is number && pg.voicemailDurationSec >= 0 && pg.voicemailDurationSec <= 600 &&
+        pg.voicemailWave is list && pg.voicemailWave.size() <= 32;
+    }
+
+    function isValidCard(data, roomId) {
+      return data.keys().hasAll([
+          'roomId', 'ownerId', 'collabOpen', 'isPublic', 'isShowcase',
+          'occasion', 'template', 'font', 'palette', 'pattern', 'textAlign',
+          'animation', 'recipient', 'headline', 'message', 'sender',
+          'dateLabel', 'photoPreset', 'photoUrl', 'photoCaption', 'photoFrame',
+          'songPreset', 'songUrl', 'songTitle', 'songArtist',
+          'pages', 'stickers', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'roomId', 'ownerId', 'collabOpen', 'isPublic', 'isShowcase',
+          'occasion', 'template', 'font', 'palette', 'pattern', 'textAlign',
+          'animation', 'recipient', 'headline', 'message', 'sender',
+          'dateLabel', 'photoPreset', 'photoUrl', 'photoCaption', 'photoFrame',
+          'songPreset', 'songUrl', 'songTitle', 'songArtist',
+          'pages', 'stickers', 'createdAt', 'updatedAt'
+        ]) &&
+        data.roomId is string && data.roomId == roomId && data.roomId.size() >= 3 && data.roomId.size() <= 48 &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.collabOpen is bool &&
+        data.isPublic is bool &&
+        data.isShowcase is bool &&
+        data.occasion in ['birthday', 'valentines', 'anniversary', 'celebration', 'thankyou'] &&
+        data.template in ['tangerine-bash', 'velvet-heart', 'sunlit-editorial', 'polaroid-memory', 'midnight-toast', 'botanical-note'] &&
+        data.font in [
+          'fraunces', 'playfair', 'fredoka', 'pacifico', 'caveat', 'jakarta',
+          'dancing', 'lobster', 'sacramento', 'abril', 'patrick', 'cormorant',
+          'greatvibes', 'satisfy', 'bricolage', 'cookie', 'courgette', 'amatic'
+        ] &&
+        data.palette in [
+          'tangerine', 'rosewood', 'buttercream', 'espresso', 'sage', 'cream',
+          'lavender', 'sky', 'coral', 'berry', 'matcha', 'cobalt'
+        ] &&
+        data.pattern in ['plain', 'dots', 'hearts', 'stripes', 'stars'] &&
+        data.textAlign in ['left', 'center'] &&
+        data.animation in ['confetti', 'hearts', 'confetti-hearts', 'sparkles', 'none'] &&
+        data.recipient is string && data.recipient.size() <= 1000 &&
+        data.headline is string && data.headline.size() <= 1000 &&
+        data.message is string && data.message.size() <= 50000 &&
+        data.sender is string && data.sender.size() <= 1000 &&
+        data.dateLabel is string && data.dateLabel.size() <= 200 &&
+        data.photoPreset in ['none', 'url', 'cake-art', 'roses-art', 'cat-party', 'starry-toast', 'balloons-art', 'coffee-note'] &&
+        isOptionalHttpUrl(data.photoUrl) &&
+        data.photoCaption is string && data.photoCaption.size() <= 300 &&
+        data.photoFrame in ['polaroid', 'rounded', 'arched'] &&
+        data.songPreset in ['none', 'happy-birthday', 'valentine-waltz', 'party-chime', 'lullaby'] &&
+        isOptionalHttpUrl(data.songUrl) &&
+        data.songTitle is string && data.songTitle.size() <= 200 &&
+        data.songArtist is string && data.songArtist.size() <= 200 &&
+        data.pages is list && data.pages.size() >= 1 && data.pages.size() <= 8 &&
+        isValidCardPage(data.pages[0]) &&
+        data.stickers is list && data.stickers.size() <= 18 &&
+        (data.stickers.size() == 0 || isValidSticker(data.stickers[0])) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWish(data, wishId) {
+      return data.keys().hasAll(['id', 'authorId', 'authorName', 'authorColor', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'authorId', 'authorName', 'authorColor', 'text', 'createdAt']) &&
+        data.id is string && data.id == wishId && data.id.size() >= 1 && data.id.size() <= 64 &&
+        data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        data.authorColor is string && data.authorColor.size() == 7 && data.authorColor.matches('^#[0-9a-fA-F]{6}$') &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 20000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPresence(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'name', 'color', 'cursorX', 'cursorY', 'cursorActive',
+          'typingField', 'burstKind', 'burstId', 'burstWithMeow', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'name', 'color', 'cursorX', 'cursorY', 'cursorActive',
+          'typingField', 'burstKind', 'burstId', 'burstWithMeow', 'updatedAt'
+        ]) &&
+        data.userId is string && data.userId == userId && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.color is string && data.color.size() == 7 && data.color.matches('^#[0-9a-fA-F]{6}$') &&
+        data.cursorX is number && data.cursorX >= 0 && data.cursorX <= 100 &&
+        data.cursorY is number && data.cursorY >= 0 && data.cursorY <= 100 &&
+        data.cursorActive is bool &&
+        data.typingField is string && data.typingField.size() <= 32 &&
+        data.burstKind in ['confetti', 'hearts', 'confetti-hearts', 'sparkles'] &&
+        data.burstId is string && data.burstId.size() <= 64 &&
+        data.burstWithMeow is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Cards Collection ---
+    match /cards/{roomId} {
+      allow get: if isValidId(roomId) && (
+        existing().isPublic == true ||
+        (isSignedIn() && existing().ownerId == request.auth.uid) ||
+        isBootstrapAdmin()
+      );
+
+      allow list: if existing().isShowcase == true ||
+        (isSignedIn() && existing().ownerId == request.auth.uid) ||
+        isBootstrapAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(roomId) &&
+        isValidCard(incoming(), roomId) &&
+        incoming().ownerId == request.auth.uid &&
+        (incoming().isShowcase == false || isBootstrapAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(roomId) &&
+        isValidCard(incoming(), roomId) &&
+        incoming().roomId == existing().roomId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().isShowcase == existing().isShowcase &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Tier 1: Owner or Admin can edit content + pages + media + sharing toggles
+          (
+            (existing().ownerId == request.auth.uid || isBootstrapAdmin()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'occasion', 'template', 'font', 'palette', 'pattern', 'textAlign',
+              'animation', 'recipient', 'headline', 'message', 'sender',
+              'dateLabel', 'photoPreset', 'photoUrl', 'photoCaption', 'photoFrame',
+              'songPreset', 'songUrl', 'songTitle', 'songArtist',
+              'pages', 'stickers', 'collabOpen', 'isPublic', 'updatedAt'
+            ])
+          ) ||
+          // Tier 2: Verified collaborators on open cards can edit card content/pages/media/stickers
+          (
+            existing().collabOpen == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'occasion', 'template', 'font', 'palette', 'pattern', 'textAlign',
+              'animation', 'recipient', 'headline', 'message', 'sender',
+              'dateLabel', 'photoPreset', 'photoUrl', 'photoCaption', 'photoFrame',
+              'songPreset', 'songUrl', 'songTitle', 'songArtist',
+              'pages', 'stickers', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(roomId) &&
+        (existing().ownerId == request.auth.uid || isBootstrapAdmin());
+
+      // --- Wishes Subcollection (Master Gate) ---
+      match /wishes/{wishId} {
+        allow get: if isValidId(roomId) && isValidWishId(wishId) &&
+          parentCardExists(roomId) &&
+          (getParentCard(roomId).data.isPublic == true ||
+           (isSignedIn() && getParentCard(roomId).data.ownerId == request.auth.uid));
+
+        allow list: if isValidId(roomId) &&
+          parentCardExists(roomId) &&
+          (getParentCard(roomId).data.isPublic == true ||
+           (isSignedIn() && getParentCard(roomId).data.ownerId == request.auth.uid));
+
+        allow create: if isVerifiedUser() &&
+          isValidId(roomId) &&
+          isValidWishId(wishId) &&
+          isValidWish(incoming(), wishId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          parentCardExists(roomId) &&
+          (getParentCard(roomId).data.collabOpen == true ||
+           getParentCard(roomId).data.ownerId == request.auth.uid);
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(roomId) &&
+          isValidWishId(wishId) &&
+          parentCardExists(roomId) &&
+          (existing().authorId == request.auth.uid ||
+           getParentCard(roomId).data.ownerId == request.auth.uid ||
+           isBootstrapAdmin());
+      }
+
+      // --- Presence & Live Cursors Subcollection (Master Gate) ---
+      match /presence/{userId} {
+        allow get: if isValidId(roomId) && isValidUserId(userId) &&
+          parentCardExists(roomId) &&
+          (getParentCard(roomId).data.isPublic == true ||
+           (isSignedIn() && getParentCard(roomId).data.ownerId == request.auth.uid));
+
+        allow list: if isValidId(roomId) &&
+          parentCardExists(roomId) &&
+          (getParentCard(roomId).data.isPublic == true ||
+           (isSignedIn() && getParentCard(roomId).data.ownerId == request.auth.uid));
+
+        allow create, update: if isVerifiedUser() &&
+          isValidId(roomId) &&
+          isValidUserId(userId) &&
+          userId == request.auth.uid &&
+          isValidPresence(incoming(), userId) &&
+          incoming().updatedAt == request.time &&
+          parentCardExists(roomId) &&
+          (getParentCard(roomId).data.isPublic == true ||
+           getParentCard(roomId).data.collabOpen == true ||
+           getParentCard(roomId).data.ownerId == request.auth.uid);
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(roomId) &&
+          isValidUserId(userId) &&
+          userId == request.auth.uid;
+      }
+    }
+  }
+}

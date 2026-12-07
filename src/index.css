@@ -1,0 +1,334 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #FFFDF9;
+    color: #1C1917;
+    overflow-x: hidden;
+  }
+}
+
+.font-ui {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+/* Safe area bottom padding for Android/iOS gesture bars */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Cute Cat Loading Animations */
+@keyframes cat-walk-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+
+@keyframes cat-leg-front {
+  0%, 100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes cat-leg-back {
+  0%, 100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes cat-tail-wag {
+  0%, 100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes cat-blink {
+  0%, 90%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes paw-fade {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+.animate-cat-bob {
+  animation: cat-walk-bob 0.42s ease-in-out infinite;
+}
+
+.animate-cat-leg-front {
+  transform-origin: top center;
+  animation: cat-leg-front 0.42s ease-in-out infinite;
+}
+
+.animate-cat-leg-back {
+  transform-origin: top center;
+  animation: cat-leg-back 0.42s ease-in-out infinite;
+}
+
+.animate-cat-tail {
+  transform-origin: 18px 46px;
+  animation: cat-tail-wag 0.65s ease-in-out infinite;
+}
+
+.animate-cat-blink {
+  transform-origin: center;
+  animation: cat-blink 3.4s ease-in-out infinite;
+}
+
+.animate-paw-fade {
+  animation: paw-fade 1.2s ease-out forwards;
+}
+
+/* 3D Interactive Page-Turning Card Animations */
+.card-book-stage {
+  perspective: 1800px;
+}
+
+@keyframes page-leaf-flip-next {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 0.98;
+  }
+  55% {
+    transform: rotateY(-102deg) scale(0.98);
+    opacity: 0.92;
+  }
+  100% {
+    transform: rotateY(-168deg) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes page-leaf-flip-prev {
+  0% {
+    transform: rotateY(-160deg) scale(0.95);
+    opacity: 0.15;
+  }
+  45% {
+    transform: rotateY(-78deg) scale(0.99);
+    opacity: 0.96;
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes page-underlay-reveal {
+  0% {
+    transform: rotateY(10deg) scale(0.985);
+    opacity: 0.72;
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.page-leaf-next {
+  transform-origin: left center;
+  backface-visibility: hidden;
+  animation: page-leaf-flip-next 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.page-leaf-prev {
+  transform-origin: left center;
+  backface-visibility: hidden;
+  animation: page-leaf-flip-prev 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.page-reveal-next {
+  transform-origin: left center;
+  animation: page-underlay-reveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Animated Celebration Video Reel Keyframes */
+@keyframes reel-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes reel-spin {
+  0% {
+    transform: rotate(0deg) scale(0.96);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(360deg) scale(0.96);
+  }
+}
+
+.animate-reel-float-1 {
+  animation: reel-float 3.4s ease-in-out infinite;
+}
+
+.animate-reel-float-2 {
+  animation: reel-float 4.2s ease-in-out 0.4s infinite;
+}
+
+.animate-reel-float-3 {
+  animation: reel-float 3.8s ease-in-out 0.8s infinite;
+}
+
+.animate-reel-spin {
+  animation: reel-spin 8s linear infinite;
+}
+
+/* Interactive Roaming Cat Behavior Animations */
+@keyframes roaming-cat-highfive {
+  0%, 100% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-20px) scale(1.12) rotate(-6deg); }
+  50% { transform: translateY(-24px) scale(1.16) rotate(4deg); }
+  75% { transform: translateY(-10px) scale(1.08); }
+}
+
+@keyframes roaming-cat-jump {
+  0%, 100% { transform: translateY(0) scaleX(1) scaleY(1); }
+  15% { transform: translateY(4px) scaleX(1.12) scaleY(0.86); }
+  45% { transform: translateY(-54px) scaleX(0.92) scaleY(1.12) rotate(-8deg); }
+  75% { transform: translateY(3px) scaleX(1.1) scaleY(0.9); }
+}
+
+@keyframes roaming-cat-lick {
+  0%, 100% { transform: scale(1) translateY(0); }
+  20%, 80% { transform: scale(1.36) translateY(-10px); }
+  40%, 60% { transform: scale(1.42) translateY(-14px) rotate(3deg); }
+}
+
+@keyframes roaming-cat-tongue {
+  0%, 100% { transform: translateY(0) scaleY(0.4); opacity: 0; }
+  30%, 70% { transform: translateY(-5px) scaleY(1.15); opacity: 1; }
+  50% { transform: translateY(-9px) scaleY(1.25); opacity: 1; }
+}
+
+@keyframes roaming-cat-attack {
+  0% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(6px) scaleX(1.16) scaleY(0.82) rotate(-6deg); }
+  52% { transform: translateY(-18px) translateX(22px) scale(1.2) rotate(12deg); }
+  75% { transform: translateY(-4px) translateX(10px) scale(1.08) rotate(-4deg); }
+  100% { transform: translateY(0) translateX(0) scale(1); }
+}
+
+@keyframes roaming-cat-roll {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25%, 75% { transform: rotate(175deg) translateY(8px) scale(1.06); }
+  50% { transform: rotate(185deg) translateY(6px) scale(1.06); }
+}
+
+@keyframes roaming-cat-zoomies {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(360deg) scale(1.15) translateY(-14px); }
+  100% { transform: rotate(720deg) scale(1); }
+}
+
+@keyframes roaming-tail-whip {
+  0%, 100% { transform: rotate(-32deg); }
+  50% { transform: rotate(38deg); }
+}
+
+@keyframes sticker-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22) rotate(-6deg); }
+  70% { transform: scale(0.95) rotate(4deg); }
+  100% { transform: scale(1); }
+}
+
+.animate-cat-highfive {
+  animation: roaming-cat-highfive 0.85s ease-in-out;
+}
+.animate-cat-jump {
+  animation: roaming-cat-jump 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.animate-cat-lick {
+  animation: roaming-cat-lick 1.15s ease-in-out;
+}
+.animate-cat-tongue {
+  transform-origin: top center;
+  animation: roaming-cat-tongue 0.55s ease-in-out infinite;
+}
+.animate-cat-attack {
+  animation: roaming-cat-attack 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.animate-cat-roll {
+  animation: roaming-cat-roll 1.2s ease-in-out;
+}
+.animate-cat-zoomies {
+  animation: roaming-cat-zoomies 0.82s ease-in-out;
+}
+.animate-tail-whip {
+  transform-origin: 18px 46px;
+  animation: roaming-tail-whip 0.22s ease-in-out infinite;
+}
+.animate-sticker-pop {
+  animation: sticker-pop 0.42s ease-out;
+}
+
+/* Die-cut paper sticker outline effect for scrapbook charm */
+.scrapbook-diecut {
+  filter: drop-shadow(0 0 1px #FFFFFF) drop-shadow(0 0 2px #FFFFFF) drop-shadow(0 3px 5px rgba(41, 21, 9, 0.16));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cat-bob,
+  .animate-cat-leg-front,
+  .animate-cat-leg-back,
+  .animate-cat-tail,
+  .animate-cat-blink,
+  .page-leaf-next,
+  .page-leaf-prev,
+  .page-reveal-next,
+  .animate-reel-float-1,
+  .animate-reel-float-2,
+  .animate-reel-float-3,
+  .animate-reel-spin,
+  .animate-cat-highfive,
+  .animate-cat-jump,
+  .animate-cat-lick,
+  .animate-cat-tongue,
+  .animate-cat-attack,
+  .animate-cat-roll,
+  .animate-cat-zoomies,
+  .animate-tail-whip,
+  .animate-sticker-pop {
+    animation: none !important;
+  }
+}
