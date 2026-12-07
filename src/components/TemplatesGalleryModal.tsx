@@ -152,10 +152,14 @@ export function TemplatesGalleryModal({
                     className="text-lg font-bold mt-1 line-clamp-1"
                     style={{ fontFamily: font.fontFamily }}
                   >
-                    {c.headline}
+                    {c.headline?.trim() ||
+                      c.pages?.[0]?.headline?.trim() ||
+                      'write your message here.'}
                   </div>
                   <div className="text-xs opacity-75 mt-1 truncate">
-                    {c.recipient}
+                    {c.recipient?.trim() ||
+                      c.pages?.[0]?.body?.trim() ||
+                      `Card · ${c.roomId}`}
                   </div>
                 </button>
               );

@@ -222,20 +222,30 @@ service cloud.firestore {
         isBootstrapAdmin()
       );
 
-      allow list: if existing().isShowcase == true ||
+      allow list: if existing().isPublic == true ||
+        existing().isShowcase == true ||
         (isSignedIn() && existing().ownerId == request.auth.uid) ||
         isBootstrapAdmin();
 
-      allow create: if isVerifiedUser() &&
-        isValidId(roomId) &&
+      allow create: if isValidId(roomId) &&
         isValidCard(incoming(), roomId) &&
-        incoming().ownerId == request.auth.uid &&
-        (incoming().isShowcase == false || isBootstrapAdmin()) &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isVerifiedUser() &&
+            incoming().ownerId == request.auth.uid &&
+            (incoming().isShowcase == false || isBootstrapAdmin())
+          ) ||
+          (
+            incoming().ownerId == 'guest' &&
+            incoming().isPublic == true &&
+            incoming().collabOpen == true &&
+            incoming().isShowcase == false
+          )
+        );
 
-      allow update: if isVerifiedUser() &&
-        isValidId(roomId) &&
+      allow update: if isValidId(roomId) &&
         isValidCard(incoming(), roomId) &&
         incoming().roomId == existing().roomId &&
         incoming().ownerId == existing().ownerId &&
@@ -245,6 +255,7 @@ service cloud.firestore {
         (
           // Tier 1: Owner or Admin can edit content + pages + media + sharing toggles
           (
+            isVerifiedUser() &&
             (existing().ownerId == request.auth.uid || isBootstrapAdmin()) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'occasion', 'template', 'font', 'palette', 'pattern', 'textAlign',
@@ -254,8 +265,9 @@ service cloud.firestore {
               'pages', 'stickers', 'collabOpen', 'isPublic', 'updatedAt'
             ])
           ) ||
-          // Tier 2: Verified collaborators on open cards can edit card content/pages/media/stickers
+          // Tier 2: Anyone (including guests without signing in) on open public cards can edit card content/pages/media/stickers
           (
+            existing().isPublic == true &&
             existing().collabOpen == true &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'occasion', 'template', 'font', 'palette', 'pattern', 'textAlign',
@@ -283,15 +295,24 @@ service cloud.firestore {
           (getParentCard(roomId).data.isPublic == true ||
            (isSignedIn() && getParentCard(roomId).data.ownerId == request.auth.uid));
 
-        allow create: if isVerifiedUser() &&
-          isValidId(roomId) &&
+        allow create: if isValidId(roomId) &&
           isValidWishId(wishId) &&
           isValidWish(incoming(), wishId) &&
-          incoming().authorId == request.auth.uid &&
           incoming().createdAt == request.time &&
           parentCardExists(roomId) &&
-          (getParentCard(roomId).data.collabOpen == true ||
-           getParentCard(roomId).data.ownerId == request.auth.uid);
+          (
+            (
+              isVerifiedUser() &&
+              incoming().authorId == request.auth.uid &&
+              (getParentCard(roomId).data.collabOpen == true ||
+               getParentCard(roomId).data.ownerId == request.auth.uid)
+            ) ||
+            (
+              incoming().authorId == 'guest' &&
+              getParentCard(roomId).data.isPublic == true &&
+              getParentCard(roomId).data.collabOpen == true
+            )
+          );
 
         allow delete: if isVerifiedUser() &&
           isValidId(roomId) &&
@@ -314,21 +335,32 @@ service cloud.firestore {
           (getParentCard(roomId).data.isPublic == true ||
            (isSignedIn() && getParentCard(roomId).data.ownerId == request.auth.uid));
 
-        allow create, update: if isVerifiedUser() &&
-          isValidId(roomId) &&
+        allow create, update: if isValidId(roomId) &&
           isValidUserId(userId) &&
-          userId == request.auth.uid &&
           isValidPresence(incoming(), userId) &&
           incoming().updatedAt == request.time &&
           parentCardExists(roomId) &&
-          (getParentCard(roomId).data.isPublic == true ||
-           getParentCard(roomId).data.collabOpen == true ||
-           getParentCard(roomId).data.ownerId == request.auth.uid);
+          (
+            (
+              isVerifiedUser() &&
+              userId == request.auth.uid &&
+              (getParentCard(roomId).data.isPublic == true ||
+               getParentCard(roomId).data.collabOpen == true ||
+               getParentCard(roomId).data.ownerId == request.auth.uid)
+            ) ||
+            (
+              userId.matches('^guest_[a-zA-Z0-9_\\-]+$') &&
+              getParentCard(roomId).data.isPublic == true &&
+              getParentCard(roomId).data.collabOpen == true
+            )
+          );
 
-        allow delete: if isVerifiedUser() &&
-          isValidId(roomId) &&
+        allow delete: if isValidId(roomId) &&
           isValidUserId(userId) &&
-          userId == request.auth.uid;
+          (
+            (isVerifiedUser() && userId == request.auth.uid) ||
+            userId.matches('^guest_[a-zA-Z0-9_\\-]+$')
+          );
       }
     }
   }

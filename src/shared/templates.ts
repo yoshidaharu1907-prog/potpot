@@ -489,53 +489,25 @@ export function createPageFromLayout(
     font: overrides?.font ?? layoutMeta.defaultFont,
     pattern: overrides?.pattern ?? layoutMeta.defaultPattern,
     textAlign: overrides?.textAlign ?? 'left',
-    headline:
-      overrides?.headline ??
-      (layout === 'video-stage'
-        ? 'Press Play for Your Video Wish'
-        : layout === 'voice-note'
-        ? 'A Recorded Voice Note for You'
-        : layout === 'photo-story'
-        ? 'One of Our Favorite Snapshots'
-        : 'Another Page of Warm Wishes'),
-    body:
-      overrides?.body ??
-      (layout === 'video-stage'
-        ? 'We put together a celebratory video moment right inside your card—hit play below whenever you are ready to smile.'
-        : layout === 'voice-note'
-        ? 'Tap play on the voicemail cassette below to hear a voice greeting, or record your own voice note directly in the studio.'
-        : layout === 'photo-story'
-        ? 'Swap in your favorite snapshot link, customize the Polaroid or arched frame, and turn this page into a keepsake memory.'
-        : 'Customize this page with its own paper palette, font style, border pattern, photos, songs, videos, or voice notes.'),
-    footerNote: overrides?.footerNote ?? 'Turn to the next page →',
-    photoPreset:
-      overrides?.photoPreset ?? (layout === 'photo-story' ? 'balloons-art' : 'none'),
+    headline: overrides?.headline ?? '',
+    body: overrides?.body ?? '',
+    footerNote: overrides?.footerNote ?? '',
+    photoPreset: overrides?.photoPreset ?? 'none',
     photoUrl: overrides?.photoUrl ?? '',
-    photoCaption:
-      overrides?.photoCaption ??
-      (layout === 'photo-story' ? 'Sunny memories together' : ''),
+    photoCaption: overrides?.photoCaption ?? '',
     photoFrame: overrides?.photoFrame ?? 'polaroid',
     songPreset: overrides?.songPreset ?? 'none',
     songUrl: overrides?.songUrl ?? '',
     songTitle: overrides?.songTitle ?? '',
     songArtist: overrides?.songArtist ?? '',
-    videoPreset:
-      overrides?.videoPreset ?? (layout === 'video-stage' ? 'lantern-wish' : 'none'),
+    videoPreset: overrides?.videoPreset ?? 'none',
     videoUrl: overrides?.videoUrl ?? '',
-    videoTitle:
-      overrides?.videoTitle ??
-      (layout === 'video-stage' ? 'Golden Lantern Celebration Reel' : ''),
-    voicemailMood:
-      overrides?.voicemailMood ?? (layout === 'voice-note' ? 'sweet-purr' : 'none'),
+    videoTitle: overrides?.videoTitle ?? '',
+    voicemailMood: overrides?.voicemailMood ?? 'none',
     voicemailUrl: overrides?.voicemailUrl ?? '',
-    voicemailTitle:
-      overrides?.voicemailTitle ??
-      (layout === 'voice-note' ? 'Meow & Warm Hugs Note' : ''),
-    voicemailSender:
-      overrides?.voicemailSender ??
-      (layout === 'voice-note' ? 'Marmalade & Friends' : ''),
-    voicemailDurationSec:
-      overrides?.voicemailDurationSec ?? (layout === 'voice-note' ? 12 : 0),
+    voicemailTitle: overrides?.voicemailTitle ?? '',
+    voicemailSender: overrides?.voicemailSender ?? '',
+    voicemailDurationSec: overrides?.voicemailDurationSec ?? 0,
     voicemailWave: overrides?.voicemailWave ?? [...DEFAULT_VOICEMAIL_WAVE],
   };
 }
@@ -554,46 +526,41 @@ export const OCCASION_OPTIONS: OccasionOption[] = [
     id: 'birthday',
     label: 'Birthday',
     defaultAnimation: 'confetti',
-    defaultHeadline: 'Happy Birthday!',
-    defaultRecipient: 'To our favorite human',
-    defaultMessage:
-      'Wishing you a year overflowing with sunny mornings, unexpected adventures, cake at midnight, and every little joy you truly deserve.\n\nThank you for bringing so much laughter, kindness, and warmth into every room you walk into. Whether we are celebrating over coffee or dancing under string lights, life is simply brighter with you around. Here is to your happiest chapter yet!',
+    defaultHeadline: '',
+    defaultRecipient: '',
+    defaultMessage: '',
   },
   {
     id: 'valentines',
     label: "Valentine's Day",
     defaultAnimation: 'hearts',
-    defaultHeadline: 'You Make Life Sweeter',
-    defaultRecipient: 'Dearest Valentine',
-    defaultMessage:
-      'From quiet coffee mornings to late-night laughs in the kitchen, thank you for filling even the most ordinary Tuesdays with warmth, patience, and magic.\n\nNo matter how busy the seasons get, having you in my corner makes every moment feel like home. Sending you all my love today and for every adventure waiting ahead of us.',
+    defaultHeadline: '',
+    defaultRecipient: '',
+    defaultMessage: '',
   },
   {
     id: 'anniversary',
     label: 'Anniversary',
     defaultAnimation: 'confetti-hearts',
-    defaultHeadline: 'Here’s to Another Chapter',
-    defaultRecipient: 'To an unforgettable duo',
-    defaultMessage:
-      'Celebrating every mile, milestone, inside joke, and quiet memory you have built side by side. Looking back at all the moments that brought you here is pure joy.\n\nMay the years ahead bring even more shared sunsets, cozy Sunday mornings, and reasons to cheer for one another.',
+    defaultHeadline: '',
+    defaultRecipient: '',
+    defaultMessage: '',
   },
   {
     id: 'celebration',
     label: 'Celebration',
     defaultAnimation: 'confetti',
-    defaultHeadline: 'Huge Congratulations!',
-    defaultRecipient: 'To the star of the hour',
-    defaultMessage:
-      'You poured your heart into this moment and pulled it off in unforgettable style! Every late evening and careful detail led right here.\n\nEveryone signing this card is cheering loudly for your big win and cannot wait to celebrate together soon. Take a deep breath and soak in every second of this milestone!',
+    defaultHeadline: '',
+    defaultRecipient: '',
+    defaultMessage: '',
   },
   {
     id: 'thankyou',
     label: 'Thank You',
     defaultAnimation: 'sparkles',
-    defaultHeadline: 'With Endless Gratitude',
-    defaultRecipient: 'Dear friend',
-    defaultMessage:
-      'A heartfelt note to say thank you for showing up when it mattered most, sharing your generosity without hesitation, and making such a lasting difference.\n\nLittle acts of care leave the biggest marks, and we wanted you to have something permanent to remind you how deeply appreciated you are.',
+    defaultHeadline: '',
+    defaultRecipient: '',
+    defaultMessage: '',
   },
 ];
 
@@ -620,7 +587,7 @@ export const TEMPLATE_OPTIONS: TemplateOption[] = [
   {
     id: 'velvet-heart',
     name: 'Velvet Keepsake',
-    description: 'Romantic arched card tailored for Valentine notes',
+    description: 'Romantic arched card tailored for warm notes',
     recommendedOccasion: 'valentines',
     defaultFont: 'greatvibes',
     defaultPalette: 'rosewood',
@@ -665,12 +632,11 @@ export const TEMPLATE_OPTIONS: TemplateOption[] = [
 ];
 
 export const STICKER_OPTIONS: { kind: StickerKind; label: string }[] = [
-  { kind: 'cat', label: 'Potpot Cat' },
-  { kind: 'cake', label: 'Birthday Cake' },
   { kind: 'heart', label: 'Floating Heart' },
-  { kind: 'balloon', label: 'Party Balloon' },
   { kind: 'sparkle', label: 'Starburst' },
   { kind: 'flower', label: 'Blossom' },
+  { kind: 'cake', label: 'Birthday Cake' },
+  { kind: 'balloon', label: 'Party Balloon' },
   { kind: 'gift', label: 'Gift Box' },
   { kind: 'party', label: 'Confetti Cone' },
 ];
@@ -686,27 +652,22 @@ export const COLLABORATOR_COLORS = [
 ];
 
 export const CUTE_ALIAS_PREFIXES = [
-  'Mochi',
-  'Clementine',
-  'Marmalade',
-  'Yuzu',
-  'Apricot',
-  'Ginger',
-  'Mango',
-  'Biscuit',
-  'Peaches',
-  'Nutmeg',
+  'Sunny',
+  'Warm',
+  'Kind',
+  'Peachy',
+  'Honey',
+  'Golden',
+  'Cozy',
+  'Sweet',
 ];
 
 export const CUTE_ALIAS_ANIMALS = [
-  'Cat',
-  'Kitten',
-  'Tabby',
-  'Calico',
-  'Paws',
-  'Whisker',
-  'Purr',
-  'Bean',
+  'Friend',
+  'Bestie',
+  'Buddy',
+  'Pal',
+  'Guest',
 ];
 
 export function buildDefaultCard(
@@ -719,15 +680,6 @@ export function buildDefaultCard(
   const tpl =
     TEMPLATE_OPTIONS.find((t) => t.id === template) ?? TEMPLATE_OPTIONS[0];
 
-  const defaultPhoto = occ.id === 'valentines' ? 'roses-art' : 'cake-art';
-  const defaultPhotoCaption =
-    occ.id === 'valentines'
-      ? 'Blooms & sweet memories'
-      : 'Make a big wish & blow out the candles!';
-  const defaultSong =
-    occ.id === 'valentines' ? 'valentine-waltz' : 'happy-birthday';
-  const defaultSongTitle =
-    occ.id === 'valentines' ? 'Rose Petal Waltz' : 'Happy Birthday Chime';
   const defaultPattern = occ.id === 'valentines' ? 'hearts' : 'dots';
 
   return {
@@ -739,93 +691,34 @@ export function buildDefaultCard(
     pattern: defaultPattern,
     textAlign: 'left',
     animation: occ.defaultAnimation,
-    recipient: occ.defaultRecipient,
-    headline: occ.defaultHeadline,
-    message: occ.defaultMessage,
-    sender: 'With love, Your Friends at potpot',
-    dateLabel: new Date().toLocaleDateString('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric',
-    }),
-    photoPreset: defaultPhoto,
+    recipient: '',
+    headline: '',
+    message: '',
+    sender: '',
+    dateLabel: '',
+    photoPreset: 'none',
     photoUrl: '',
-    photoCaption: defaultPhotoCaption,
+    photoCaption: '',
     photoFrame: 'polaroid',
-    songPreset: defaultSong,
+    songPreset: 'none',
     songUrl: '',
-    songTitle: defaultSongTitle,
-    songArtist: 'potpot Music Box',
+    songTitle: '',
+    songArtist: '',
     pages: [
       createPageFromLayout('cover-letter', {
         id: 'pg-cover',
-        title: 'Cover Letter',
+        title: 'Page 1',
         palette: tpl.defaultPalette,
         font: tpl.defaultFont,
         pattern: defaultPattern,
         textAlign: 'left',
-        headline: occ.defaultHeadline,
-        body: occ.defaultMessage,
-        footerNote: 'With love, Your Friends at potpot',
-        photoPreset: defaultPhoto,
-        photoCaption: defaultPhotoCaption,
-        photoFrame: 'polaroid',
-        songPreset: defaultSong,
-        songTitle: defaultSongTitle,
-        songArtist: 'potpot Music Box',
-      }),
-      createPageFromLayout('video-stage', {
-        id: 'pg-video',
-        title: 'Video Tribute',
-        palette: occ.id === 'valentines' ? 'berry' : 'cobalt',
-        font: 'bricolage',
-        pattern: 'stars',
-        headline: 'A Celebration Reel Just for You',
-        body: 'Press play on the tribute reel below, or attach your own YouTube, Vimeo, MP4, or local video clip in the Pages & Media studio.',
-        videoPreset: occ.id === 'valentines' ? 'sparkler-reel' : 'lantern-wish',
-        videoTitle:
-          occ.id === 'valentines'
-            ? 'Starlight Sparkler Dedication'
-            : 'Floating Lanterns Birthday Wish',
-      }),
-      createPageFromLayout('voice-note', {
-        id: 'pg-voice',
-        title: 'Voicemail Note',
-        palette: 'lavender',
-        font: 'caveat',
-        pattern: 'hearts',
-        headline: 'Tap Play to Hear Our Voicemail',
-        body: 'Record a real voice greeting directly from your microphone, attach an audio link, or play this sweet kitty purr chime!',
-        voicemailMood:
-          occ.id === 'valentines' ? 'sweet-purr' : 'birthday-cheer',
-        voicemailTitle:
-          occ.id === 'valentines'
-            ? 'Meow & Sweetheart Hugs'
-            : 'Birthday Cheer Voice Memo',
-        voicemailSender: 'Marmalade & Friends',
-        voicemailDurationSec: 14,
+        headline: '',
+        body: '',
+        footerNote: '',
       }),
     ],
-    stickers: [
-      { id: 'st-cat-1', kind: 'cat', x: 88, y: 12, scale: 1, rotation: 8 },
-      {
-        id: 'st-theme-2',
-        kind: occ.id === 'valentines' ? 'heart' : 'cake',
-        x: 11,
-        y: 88,
-        scale: 1,
-        rotation: -8,
-      },
-    ],
-    wishes: [
-      {
-        id: 'wish-welcome',
-        author: 'Marmalade Cat',
-        text: 'Happy celebration! Flip through the pages using the curled corner, attach videos or voicemails, and write as long a letter as you want together.',
-        color: '#EA580C',
-        createdAt: Date.now(),
-      },
-    ],
+    stickers: [],
+    wishes: [],
     updatedAt: Date.now(),
     version: 1,
   };
@@ -833,245 +726,25 @@ export function buildDefaultCard(
 
 export function buildSeededGalleryCards(): CardDocument[] {
   return [
+    buildDefaultCard('best-friend-card', 'birthday', 'tangerine-bash'),
     {
-      roomId: 'maya-birthday',
-      occasion: 'birthday',
-      template: 'tangerine-bash',
-      font: 'fredoka',
-      palette: 'tangerine',
-      pattern: 'dots',
-      textAlign: 'left',
-      animation: 'confetti',
-      recipient: 'To Maya Patel',
-      headline: 'Happy 26th Birthday, Maya!',
-      message:
-        'May this new trip around the sun bring rooftop dinners, sunny weekend hikes, endless iced matcha lattes, and laughter that makes your cheeks hurt. Looking back on all the spontaneous road trips and late-night noodle runs this past year, we are so lucky to have you in our lives.\n\nKeep chasing every wild creative idea you dream up, never lose your contagious curiosity, and save us all a slice of cake with extra tangerine frosting!',
-      sender: 'From Leo, Hana & the Sunday Crew',
-      dateLabel: 'December 2026',
-      photoPreset: 'cat-party',
-      photoUrl: '',
-      photoCaption: 'Sunday rooftop birthday bash',
-      photoFrame: 'polaroid',
-      songPreset: 'happy-birthday',
-      songUrl: '',
-      songTitle: 'Happy Birthday Chime',
-      songArtist: 'potpot Music Box',
-      pages: [
-        createPageFromLayout('cover-letter', {
-          id: 'maya-p1',
-          title: 'Cover Letter',
-          palette: 'tangerine',
-          font: 'fredoka',
-          pattern: 'dots',
-          headline: 'Happy 26th Birthday, Maya!',
-          body: 'May this new trip around the sun bring rooftop dinners, sunny weekend hikes, endless iced matcha lattes, and laughter that makes your cheeks hurt. Looking back on all the spontaneous road trips and late-night noodle runs this past year, we are so lucky to have you in our lives.\n\nKeep chasing every wild creative idea you dream up, never lose your contagious curiosity, and save us all a slice of cake with extra tangerine frosting!',
-          footerNote: 'From Leo, Hana & the Sunday Crew',
-          photoPreset: 'cat-party',
-          photoCaption: 'Sunday rooftop birthday bash',
-          photoFrame: 'polaroid',
-          songPreset: 'happy-birthday',
-          songTitle: 'Happy Birthday Chime',
-          songArtist: 'potpot Music Box',
-        }),
-        createPageFromLayout('photo-story', {
-          id: 'maya-p2',
-          title: 'Rooftop Snapshot',
-          palette: 'coral',
-          font: 'caveat',
-          pattern: 'hearts',
-          headline: 'Golden Hour Memories',
-          body: 'Still laughing about how we carried three bakery boxes up five flights of stairs just to catch the sunset together. Cannot wait for the next chapter of adventures!',
-          photoPreset: 'balloons-art',
-          photoCaption: 'Balloons, cake & rooftop skyline',
-          photoFrame: 'arched',
-          footerNote: 'Signed with confetti · Page 2',
-        }),
-        createPageFromLayout('video-stage', {
-          id: 'maya-p3',
-          title: 'Video & Voice',
-          palette: 'cobalt',
-          font: 'bricolage',
-          pattern: 'stars',
-          headline: 'Birthday Video & Voicemail',
-          body: 'Press play on the birthday lantern reel and our group voicemail cheer!',
-          videoPreset: 'lantern-wish',
-          videoTitle: 'Birthday Lanterns Reel for Maya',
-          voicemailMood: 'birthday-cheer',
-          voicemailTitle: 'Sunday Crew Birthday Shoutout',
-          voicemailSender: 'Leo & Hana',
-          voicemailDurationSec: 18,
-          footerNote: 'Replay anytime ♥',
-        }),
-      ],
-      stickers: [
-        { id: 's1', kind: 'cake', x: 88, y: 14, scale: 1.05, rotation: 8 },
-        { id: 's2', kind: 'balloon', x: 10, y: 17, scale: 1, rotation: -10 },
-        { id: 's3', kind: 'cat', x: 88, y: 88, scale: 0.95, rotation: -6 },
-      ],
-      wishes: [
-        {
-          id: 'w1',
-          author: 'Hana',
-          text: 'Happy birthday Maya! Still thinking about our summer pottery class and how hard we laughed. Dinner is on us tonight—bring your appetite!',
-          color: '#EA580C',
-          createdAt: Date.now() - 3600000,
-        },
-        {
-          id: 'w2',
-          author: 'Leo',
-          text: 'Best neighbor and coffee buddy ever. Wishing you peace, big adventures, and at least three naps this weekend.',
-          color: '#0D9488',
-          createdAt: Date.now() - 1800000,
-        },
-      ],
-      updatedAt: Date.now(),
-      version: 1,
+      ...buildDefaultCard('warm-note-card', 'thankyou', 'sunlit-editorial'),
+      palette: 'cream',
+      font: 'fraunces',
+      pattern: 'plain',
     },
     {
-      roomId: 'valentine-hearts',
-      occasion: 'valentines',
-      template: 'velvet-heart',
-      font: 'greatvibes',
+      ...buildDefaultCard('heartfelt-card', 'valentines', 'velvet-heart'),
       palette: 'rosewood',
+      font: 'caveat',
       pattern: 'hearts',
-      textAlign: 'center',
-      animation: 'hearts',
-      recipient: 'For My Favorite Person',
-      headline: 'Happy Valentine’s Day',
-      message:
-        'Thank you for every shared playlist, handwritten grocery list note, and quiet walk home under orange streetlights. Even on the busiest days, catching up with you feels like taking a deep breath.\n\nHere is to another year of cooking new recipes together, laughing at terrible movies, and making every small moment feel unforgettable.',
-      sender: 'Forever yours, Sam',
-      dateLabel: 'February 14',
-      photoPreset: 'roses-art',
-      photoUrl: '',
-      photoCaption: 'Picked with love just for you',
-      photoFrame: 'arched',
-      songPreset: 'valentine-waltz',
-      songUrl: '',
-      songTitle: 'Rose Petal Waltz',
-      songArtist: 'potpot Music Box',
-      pages: [
-        createPageFromLayout('cover-letter', {
-          id: 'val-p1',
-          title: 'Love Letter',
-          palette: 'rosewood',
-          font: 'greatvibes',
-          pattern: 'hearts',
-          textAlign: 'center',
-          headline: 'Happy Valentine’s Day',
-          body: 'Thank you for every shared playlist, handwritten grocery list note, and quiet walk home under orange streetlights. Even on the busiest days, catching up with you feels like taking a deep breath.\n\nHere is to another year of cooking new recipes together, laughing at terrible movies, and making every small moment feel unforgettable.',
-          footerNote: 'Forever yours, Sam',
-          photoPreset: 'roses-art',
-          photoCaption: 'Picked with love just for you',
-          photoFrame: 'arched',
-          songPreset: 'valentine-waltz',
-          songTitle: 'Rose Petal Waltz',
-          songArtist: 'potpot Music Box',
-        }),
-        createPageFromLayout('voice-note', {
-          id: 'val-p2',
-          title: 'Sweet Voicemail',
-          palette: 'berry',
-          font: 'dancing',
-          pattern: 'stars',
-          textAlign: 'center',
-          headline: 'A Little Voice Note',
-          body: 'Listening back to our favorite songs and leaving a cozy message for tonight.',
-          voicemailMood: 'sweet-purr',
-          voicemailTitle: 'Sweetheart Purr & Note',
-          voicemailSender: 'Sam',
-          voicemailDurationSec: 15,
-          videoPreset: 'sparkler-reel',
-          videoTitle: 'Heart Sparkler Keepsake',
-        }),
-      ],
-      stickers: [
-        { id: 'v1', kind: 'heart', x: 86, y: 14, scale: 1.1, rotation: 10 },
-        { id: 'v2', kind: 'flower', x: 12, y: 86, scale: 1, rotation: -8 },
-      ],
-      wishes: [
-        {
-          id: 'vw1',
-          author: 'Sam',
-          text: 'Reserved our cozy corner table at the ramen shop tonight at 7:30—cannot wait to see you!',
-          color: '#E11D48',
-          createdAt: Date.now() - 2400000,
-        },
-      ],
-      updatedAt: Date.now(),
-      version: 1,
     },
     {
-      roomId: 'potpot-toast',
-      occasion: 'celebration',
-      template: 'midnight-toast',
-      font: 'playfair',
-      palette: 'cobalt',
-      pattern: 'stars',
-      textAlign: 'left',
-      animation: 'confetti-hearts',
-      recipient: 'To the Graduating Studio',
-      headline: 'Cheers to What Comes Next',
-      message:
-        'Months of late-night sketches, stubborn prototypes, and fearless curiosity led straight to tonight. Watching each of you grow from nervous first drafts to bold finished work has been inspiring.\n\nRaise a glass to every friendship forged along the way and every bold new studio door opening ahead of you.',
-      sender: 'With pride, Studio Cohort 2026',
-      dateLabel: 'Class of 2026',
-      photoPreset: 'starry-toast',
-      photoUrl: '',
-      photoCaption: 'Midnight toast under the stars',
-      photoFrame: 'rounded',
-      songPreset: 'party-chime',
-      songUrl: '',
-      songTitle: 'Confetti Parade',
-      songArtist: 'potpot Music Box',
-      pages: [
-        createPageFromLayout('cover-letter', {
-          id: 'pot-p1',
-          title: 'Graduation Cover',
-          palette: 'cobalt',
-          font: 'playfair',
-          pattern: 'stars',
-          headline: 'Cheers to What Comes Next',
-          body: 'Months of late-night sketches, stubborn prototypes, and fearless curiosity led straight to tonight. Watching each of you grow from nervous first drafts to bold finished work has been inspiring.\n\nRaise a glass to every friendship forged along the way and every bold new studio door opening ahead of you.',
-          footerNote: 'With pride, Studio Cohort 2026',
-          photoPreset: 'starry-toast',
-          photoCaption: 'Midnight toast under the stars',
-          photoFrame: 'rounded',
-          songPreset: 'party-chime',
-          songTitle: 'Confetti Parade',
-          songArtist: 'potpot Music Box',
-        }),
-        createPageFromLayout('video-stage', {
-          id: 'pot-p2',
-          title: 'Highlight Reel',
-          palette: 'espresso',
-          font: 'fraunces',
-          pattern: 'dots',
-          headline: 'Studio Highlight Reel',
-          body: 'Celebrate the milestone with our animated toast and cohort fanfare.',
-          videoPreset: 'sparkler-reel',
-          videoTitle: 'Class of 2026 Sparkler Toast',
-          voicemailMood: 'party-applause',
-          voicemailTitle: 'Cohort Applause Greeting',
-          voicemailSender: 'Amina & Studio',
-          voicemailDurationSec: 12,
-        }),
-      ],
-      stickers: [
-        { id: 'p1', kind: 'sparkle', x: 87, y: 14, scale: 1, rotation: 6 },
-        { id: 'p2', kind: 'party', x: 13, y: 86, scale: 1, rotation: -12 },
-      ],
-      wishes: [
-        {
-          id: 'pw1',
-          author: 'Amina',
-          text: 'We actually did it! So grateful for everyone who shared snacks, feedback, and encouragement along the way.',
-          color: '#F97316',
-          createdAt: Date.now() - 1200000,
-        },
-      ],
-      updatedAt: Date.now(),
-      version: 1,
+      ...buildDefaultCard('memory-scrapbook', 'celebration', 'polaroid-memory'),
+      palette: 'buttercream',
+      font: 'patrick',
+      pattern: 'dots',
     },
   ];
 }
+

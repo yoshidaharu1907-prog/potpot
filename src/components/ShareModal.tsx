@@ -171,7 +171,7 @@ export function ShareModal({
         {/* Start a Fresh Card Room */}
         <div className="mt-6 pt-5 border-t border-stone-200">
           <p className="text-xs font-semibold text-stone-700 mb-3">
-            Start a brand-new private card room
+            Start a brand-new open card
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {OCCASION_OPTIONS.map((occ) => (

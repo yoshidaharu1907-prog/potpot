@@ -4,7 +4,6 @@ import {
   AlignLeft,
   ArrowLeft,
   ArrowRight,
-  Cat,
   Heart,
   ImagePlus,
   Mic,
@@ -51,7 +50,6 @@ import {
 } from '../utils/localMediaStore.ts';
 import {
   playCardSong,
-  playMeowSound,
   playPageTurnSound,
   stopCardSong,
 } from '../utils/meowAudio.ts';
@@ -151,20 +149,7 @@ export function CustomizerPanel({
     });
   };
 
-  const applyOccasionSampleText = () => {
-    const occ = OCCASION_OPTIONS.find((o) => o.id === card.occasion);
-    if (!occ) return;
-    onPatchCard({
-      recipient: occ.defaultRecipient,
-      headline: occ.defaultHeadline,
-      message: occ.defaultMessage,
-    });
-  };
-
   const dropSticker = (kind: StickerKind) => {
-    if (kind === 'cat') {
-      playMeowSound('chirp');
-    }
     const id = `st-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
     const x = 18 + Math.round(Math.random() * 64);
     const y = 18 + Math.round(Math.random() * 64);
@@ -540,13 +525,6 @@ export function CustomizerPanel({
                           );
                         })}
                       </div>
-                      <button
-                        type="button"
-                        onClick={applyOccasionSampleText}
-                        className="mt-2 min-h-[40px] text-xs font-medium text-orange-700 hover:text-orange-800 underline underline-offset-4"
-                      >
-                        Fill sample {card.occasion} letter
-                      </button>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -565,7 +543,7 @@ export function CustomizerPanel({
                           onFocus={() => onTypingField('recipient')}
                           onBlur={() => onTypingField(null)}
                           className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
-                          placeholder="To: Maya..."
+                          placeholder="To: My best friend..."
                         />
                       </div>
                       <div>
@@ -627,7 +605,7 @@ export function CustomizerPanel({
                     onFocus={() => onTypingField(`page:${activePage.id}:headline`)}
                     onBlur={() => onTypingField(null)}
                     className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    placeholder="Happy Birthday!"
+                    placeholder="Card title (optional)..."
                   />
                 </div>
 
@@ -637,7 +615,7 @@ export function CustomizerPanel({
                       htmlFor="ctrl-message"
                       className="text-xs font-semibold text-stone-700"
                     >
-                      Page Letter / Message (No length limit)
+                      Page Message (No length limit)
                     </label>
                     <div className="flex items-center gap-1">
                       <button
@@ -680,7 +658,7 @@ export function CustomizerPanel({
                     onFocus={() => onTypingField(`page:${activePage.id}:body`)}
                     onBlur={() => onTypingField(null)}
                     className="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 resize-y"
-                    placeholder="Write as much as you want on this page..."
+                    placeholder="write your message here."
                   />
                 </div>
 
@@ -1424,11 +1402,11 @@ export function CustomizerPanel({
               <h3 className="text-xs font-semibold text-stone-700 mb-2.5">
                 Send Live Burst to Everyone
               </h3>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => onTriggerBurst('confetti')}
-                  className="min-h-[46px] px-3 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                 >
                   <PartyPopper className="w-4 h-4 shrink-0" />
                   <span>Pop Confetti</span>
@@ -1436,26 +1414,15 @@ export function CustomizerPanel({
                 <button
                   type="button"
                   onClick={() => onTriggerBurst('hearts')}
-                  className="min-h-[46px] px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                 >
                   <Heart className="w-4 h-4 shrink-0" />
                   <span>Send Hearts</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    playMeowSound('happy');
-                    onTriggerBurst('confetti-hearts', true);
-                  }}
-                  className="min-h-[46px] px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-                >
-                  <Cat className="w-4 h-4 shrink-0" />
-                  <span>Cat Meow!</span>
-                </button>
-                <button
-                  type="button"
                   onClick={() => onTriggerBurst('sparkles')}
-                  className="min-h-[46px] px-3 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                  className="min-h-[44px] px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                 >
                   <Sparkles className="w-4 h-4 shrink-0" />
                   <span>Sparkles</span>
@@ -1555,7 +1522,7 @@ export function CustomizerPanel({
                   rows={3}
                   value={wishDraft}
                   onChange={(e) => setWishDraft(e.target.value)}
-                  placeholder="Write a warm paragraph or birthday memory..."
+                  placeholder="write your message here."
                   className="w-full px-3 py-2 text-sm bg-white border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 resize-y"
                 />
                 <button

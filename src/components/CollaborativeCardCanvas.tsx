@@ -7,6 +7,8 @@ import {
   Plus,
   RotateCw,
   Trash2,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import {
   FONT_OPTIONS,
@@ -20,7 +22,7 @@ import type {
   CardSticker,
   CollaboratorPresence,
 } from '../shared/types.ts';
-import { playMeowSound, playPageTurnSound } from '../utils/meowAudio.ts';
+import { playPageTurnSound } from '../utils/meowAudio.ts';
 import { CardPhotoArt } from './CardPhotoArt.tsx';
 import { CardSongBar } from './CardSongBar.tsx';
 import { CardVideoWidget } from './CardVideoWidget.tsx';
@@ -40,7 +42,6 @@ interface CollaborativeCardCanvasProps {
   onTypingField: (field: string | null) => void;
   onUpsertSticker: (sticker: CardSticker) => void;
   onRemoveSticker: (stickerId: string) => void;
-  onCatTap?: () => void;
 }
 
 function getPatternStyle(pattern: CardPatternId, accentColor: string): React.CSSProperties {
@@ -84,19 +85,26 @@ export function CollaborativeCardCanvas({
   onTypingField,
   onUpsertSticker,
   onRemoveSticker,
-  onCatTap,
 }: CollaborativeCardCanvasProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [selectedStickerId, setSelectedStickerId] = useState<string | null>(null);
   const [poppedStickerId, setPoppedStickerId] = useState<string | null>(null);
   const [cardTapeIdx, setCardTapeIdx] = useState<number>(0);
-  const [catSpeech, setCatSpeech] = useState<string | null>(null);
+  const [readingZoomStep, setReadingZoomStep] = useState<number>(1);
   const [dragTiltDeg, setDragTiltDeg] = useState<number>(0);
   const [turnAnim, setTurnAnim] = useState<{
     leafPage: CardPage;
     direction: 'next' | 'prev';
     animKey: number;
   } | null>(null);
+
+  useEffect(() => {
+    if (readOnly) {
+      setReadingZoomStep(1);
+    } else {
+      setReadingZoomStep(0);
+    }
+  }, [readOnly]);
 
   const draggingStickerRef = useRef<{
     sticker: CardSticker;
@@ -296,12 +304,27 @@ export function CollaborativeCardCanvas({
   const bodyFontFamily = readableBodyFonts.has(activePage.font)
     ? fontOpt.fontFamily
     : "'Plus Jakarta Sans', sans-serif";
-  const bodyFontSize =
+  const baseBodyRem =
     activePage.font === 'caveat' || activePage.font === 'amatic'
-      ? '1.35rem'
+      ? 1.35
       : activePage.font === 'patrick' || activePage.font === 'courgette'
-      ? '1.18rem'
-      : undefined;
+      ? 1.18
+      : 1.06;
+  const zoomMultiplier = readOnly
+    ? readingZoomStep === 0
+      ? 1.05
+      : readingZoomStep === 1
+      ? 1.24
+      : readingZoomStep === 2
+      ? 1.42
+      : 1.6
+    : 1;
+  const bodyFontSize = `${(baseBodyRem * zoomMultiplier).toFixed(2)}rem`;
+  const headlineScaleClass = readOnly
+    ? readingZoomStep >= 2
+      ? 'text-4xl sm:text-5xl md:text-6xl'
+      : 'text-3xl sm:text-5xl'
+    : 'text-3xl sm:text-4xl md:text-5xl';
 
   const photoNode = (
     <CardPhotoArt
@@ -418,8 +441,44 @@ export function CollaborativeCardCanvas({
 
   return (
     <div className="w-full flex flex-col items-center">
+      {/* Reading Mode Zoom Bar */}
+      {readOnly && (
+        <div className="mb-4 w-full max-w-3xl flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white/90 border border-orange-200/80 shadow-2xs">
+          <span className="text-xs font-medium text-stone-600">
+            Reading mode · Tap message or adjust zoom
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={readingZoomStep <= 0}
+              onClick={() => setReadingZoomStep((z) => Math.max(0, z - 1))}
+              aria-label="Zoom out message"
+              className="min-w-[36px] min-h-[36px] rounded-xl border border-stone-200 bg-white hover:border-orange-400 flex items-center justify-center text-stone-700 disabled:opacity-40"
+            >
+              <ZoomOut className="w-4 h-4" />
+            </button>
+            <span className="text-xs font-semibold text-stone-800 tabular-nums px-1.5">
+              {Math.round(zoomMultiplier * 100)}%
+            </span>
+            <button
+              type="button"
+              disabled={readingZoomStep >= 3}
+              onClick={() => setReadingZoomStep((z) => Math.min(3, z + 1))}
+              aria-label="Zoom in message"
+              className="min-w-[36px] min-h-[36px] rounded-xl border border-stone-200 bg-white hover:border-orange-400 flex items-center justify-center text-stone-700 disabled:opacity-40"
+            >
+              <ZoomIn className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 3D Perspective Greeting Card Book Stage */}
-      <div className="card-book-stage relative w-full max-w-2xl">
+      <div
+        className={`card-book-stage relative w-full transition-all duration-300 ${
+          readOnly ? 'max-w-3xl' : 'max-w-2xl'
+        }`}
+      >
         {/* Stacked Card Thickness Effect Behind Right Edge */}
         {pages.length > 1 && (
           <div
@@ -440,15 +499,20 @@ export function CollaborativeCardCanvas({
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerLeave}
           onClick={() => setSelectedStickerId(null)}
-          className={`relative w-full transition-transform duration-200 shadow-lg border select-none touch-pan-y overflow-visible ${getTemplateFrameClass()} ${
+          className={`relative w-full transition-all duration-300 shadow-lg border select-none touch-pan-y overflow-visible ${getTemplateFrameClass()} ${
             turnAnim?.direction === 'next' ? 'page-reveal-next' : ''
           }`}
           style={{
             backgroundColor: palette.surfaceBg,
             borderColor: palette.borderColor,
             color: palette.inkText,
-            transformOrigin: 'left center',
-            transform: dragTiltDeg !== 0 ? `rotateY(${dragTiltDeg}deg)` : undefined,
+            transformOrigin: 'center top',
+            transform:
+              dragTiltDeg !== 0
+                ? `rotateY(${dragTiltDeg}deg)`
+                : readOnly && readingZoomStep >= 1
+                ? 'scale(1.02)'
+                : undefined,
             ...getPatternStyle(activePage.pattern || 'dots', palette.accentBg),
           }}
         >
@@ -592,12 +656,17 @@ export function CollaborativeCardCanvas({
                   </span>
                 )}
                 {readOnly ? (
-                  <p
-                    className="text-sm sm:text-base font-medium"
-                    style={{ color: palette.mutedText }}
-                  >
-                    {card.recipient}
-                  </p>
+                  card.recipient ? (
+                    <p
+                      className="font-medium transition-all duration-300"
+                      style={{
+                        color: palette.mutedText,
+                        fontSize: `${(1 * zoomMultiplier).toFixed(2)}rem`,
+                      }}
+                    >
+                      {card.recipient}
+                    </p>
+                  ) : null
                 ) : (
                   <input
                     type="text"
@@ -606,7 +675,7 @@ export function CollaborativeCardCanvas({
                     onChange={(e) => onPatch({ recipient: e.target.value })}
                     onFocus={() => onTypingField('recipient')}
                     onBlur={() => onTypingField(null)}
-                    placeholder="To: Someone special..."
+                    placeholder="To: My best friend..."
                     className={`w-full min-h-[44px] text-sm sm:text-base font-medium bg-transparent rounded-lg px-2 -mx-2 focus:outline-none focus:ring-2 focus:ring-orange-400/70 transition-shadow ${
                       isCentered ? 'text-center' : 'text-left'
                     }`}
@@ -627,16 +696,18 @@ export function CollaborativeCardCanvas({
                 </span>
               )}
               {readOnly ? (
-                <h2
-                  className={`text-3xl sm:text-4xl md:text-5xl leading-tight ${fontOpt.headlineClass}`}
-                  style={{
-                    fontFamily: fontOpt.fontFamily,
-                    color: palette.inkText,
-                    textWrap: 'balance',
-                  }}
-                >
-                  {activePage.headline}
-                </h2>
+                activePage.headline ? (
+                  <h2
+                    className={`leading-tight transition-all duration-300 ${headlineScaleClass} ${fontOpt.headlineClass}`}
+                    style={{
+                      fontFamily: fontOpt.fontFamily,
+                      color: palette.inkText,
+                      textWrap: 'balance',
+                    }}
+                  >
+                    {activePage.headline}
+                  </h2>
+                ) : null
               ) : (
                 <textarea
                   aria-label="Page headline"
@@ -647,7 +718,7 @@ export function CollaborativeCardCanvas({
                   }
                   onFocus={() => onTypingField(`page:${activePage.id}:headline`)}
                   onBlur={() => onTypingField(null)}
-                  placeholder="Write a page headline..."
+                  placeholder="Card title (optional)..."
                   className={`w-full resize-none bg-transparent rounded-xl px-2 py-1 -mx-2 text-3xl sm:text-4xl md:text-5xl leading-tight focus:outline-none focus:ring-2 focus:ring-orange-400/70 ${
                     fontOpt.headlineClass
                   } ${isCentered ? 'text-center' : 'text-left'}`}
@@ -685,33 +756,46 @@ export function CollaborativeCardCanvas({
             {/* Custom Page Media (Photo, Song, Video, Voicemail arranged per page layout) */}
             {renderPageMediaOrdered()}
 
-            {/* Unlimited Multi-Paragraph Page Body */}
+            {/* Unlimited Multi-Paragraph Page Body (Zooms in Reading Mode!) */}
             <div className="relative mt-3">
               {readOnly ? (
-                <p
-                  className={`text-base sm:text-lg leading-relaxed whitespace-pre-wrap min-h-[120px] ${
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setReadingZoomStep((z) => (z >= 3 ? 1 : z + 1));
+                  }}
+                  title="Tap message to zoom closer"
+                  className={`w-full text-left cursor-zoom-in rounded-2xl p-2 -mx-2 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${
                     isCentered ? 'text-center' : 'text-left'
                   }`}
-                  style={{
-                    color: palette.inkText,
-                    fontFamily: bodyFontFamily,
-                    fontSize: bodyFontSize,
-                  }}
                 >
-                  {activePage.body}
-                </p>
+                  <p
+                    className={`leading-relaxed whitespace-pre-wrap min-h-[120px] transition-all duration-300 ${
+                      isCentered ? 'text-center' : 'text-left'
+                    } ${!activePage.body.trim() ? 'opacity-60' : ''}`}
+                    style={{
+                      color: palette.inkText,
+                      fontFamily: bodyFontFamily,
+                      fontSize: bodyFontSize,
+                      lineHeight: readingZoomStep >= 2 ? 1.7 : 1.6,
+                    }}
+                  >
+                    {activePage.body.trim() ? activePage.body : 'write your message here.'}
+                  </p>
+                </button>
               ) : (
                 <textarea
                   aria-label="Page message body"
-                  rows={5}
+                  rows={6}
                   value={activePage.body}
                   onChange={(e) =>
                     onUpdatePage(safePageIdx, { body: e.target.value })
                   }
                   onFocus={() => onTypingField(`page:${activePage.id}:body`)}
                   onBlur={() => onTypingField(null)}
-                  placeholder="Write a heartfelt note, memory, or dedication on this page..."
-                  className={`w-full min-h-[140px] resize-y bg-transparent rounded-xl px-2 py-2 -mx-2 text-base sm:text-lg leading-relaxed focus:outline-none focus:ring-2 focus:ring-orange-400/70 ${
+                  placeholder="write your message here."
+                  className={`w-full min-h-[160px] resize-y bg-transparent rounded-xl px-2 py-2 -mx-2 text-base sm:text-lg leading-relaxed focus:outline-none focus:ring-2 focus:ring-orange-400/70 ${
                     isCentered ? 'text-center' : 'text-left'
                   }`}
                   style={{
@@ -723,24 +807,27 @@ export function CollaborativeCardCanvas({
               )}
             </div>
 
-            {/* Page Footer / Signature + Potpot Cat Stamp */}
+            {/* Page Footer / Signature */}
             <div
               className="mt-5 pt-4 border-t flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
               style={{ borderColor: palette.borderColor }}
             >
               <div className="flex-1">
                 {readOnly ? (
-                  <p
-                    className={`text-lg sm:text-xl font-semibold ${
-                      isCentered ? 'text-center sm:text-left' : ''
-                    }`}
-                    style={{
-                      fontFamily: fontOpt.fontFamily,
-                      color: palette.mutedText,
-                    }}
-                  >
-                    {activePage.footerNote}
-                  </p>
+                  activePage.footerNote ? (
+                    <p
+                      className={`font-semibold transition-all duration-300 ${
+                        isCentered ? 'text-center sm:text-left' : ''
+                      }`}
+                      style={{
+                        fontFamily: fontOpt.fontFamily,
+                        color: palette.mutedText,
+                        fontSize: `${(1.15 * zoomMultiplier).toFixed(2)}rem`,
+                      }}
+                    >
+                      {activePage.footerNote}
+                    </p>
+                  ) : null
                 ) : (
                   <input
                     type="text"
@@ -751,7 +838,7 @@ export function CollaborativeCardCanvas({
                     }
                     onFocus={() => onTypingField(`page:${activePage.id}:footerNote`)}
                     onBlur={() => onTypingField(null)}
-                    placeholder="Signature or page note..."
+                    placeholder="From: Your name (optional)..."
                     className="w-full min-h-[44px] text-lg sm:text-xl font-semibold bg-transparent rounded-lg px-2 -mx-2 focus:outline-none focus:ring-2 focus:ring-orange-400/70"
                     style={{
                       fontFamily: fontOpt.fontFamily,
@@ -763,39 +850,14 @@ export function CollaborativeCardCanvas({
 
               <div className="flex items-center gap-2 shrink-0">
                 <span
-                  className="hidden sm:inline-block px-2 py-0.5 rounded-md border border-dashed text-[10px] font-semibold tracking-wider uppercase -rotate-2 opacity-75"
+                  className="inline-block px-2.5 py-0.5 rounded-md border border-dashed text-[10px] font-semibold tracking-wider uppercase -rotate-2 opacity-75"
                   style={{
                     borderColor: palette.borderColor,
                     color: palette.mutedText,
                   }}
                 >
-                  Handmade
+                  Handmade · potpot
                 </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    playMeowSound('happy');
-                    setCatSpeech('Meow! ♥');
-                    setTimeout(() => setCatSpeech(null), 1600);
-                    onCatTap?.();
-                  }}
-                  className="relative inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1 rounded-xl hover:bg-orange-50/70 transition-transform active:scale-95 shrink-0"
-                  title="Tap for a meow!"
-                >
-                  {catSpeech && (
-                    <span className="absolute -top-8 right-1 px-2.5 py-0.5 rounded-full bg-orange-600 text-white text-[11px] font-bold shadow-sm whitespace-nowrap">
-                      {catSpeech}
-                    </span>
-                  )}
-                  <StickerArt kind="cat" size={26} />
-                  <span
-                    className="text-xs font-medium tracking-tight"
-                    style={{ color: palette.mutedText }}
-                  >
-                    potpot
-                  </span>
-                </button>
               </div>
             </div>
           </div>
@@ -835,9 +897,6 @@ export function CollaborativeCardCanvas({
                   setTimeout(() => {
                     setPoppedStickerId((cur) => (cur === sticker.id ? null : cur));
                   }, 460);
-                  if (sticker.kind === 'cat') {
-                    playMeowSound('chirp');
-                  }
                   if (!readOnly) setSelectedStickerId(sticker.id);
                 }}
                 onPointerDown={(e) => {

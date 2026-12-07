@@ -60,6 +60,21 @@ function generateId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function getGuestPresenceId(): string {
+  const key = 'potpot_guest_presence_id';
+  try {
+    const existing = sessionStorage.getItem(key);
+    if (existing && /^guest_[a-zA-Z0-9_-]{4,64}$/.test(existing)) {
+      return existing;
+    }
+    const created = `guest_${Math.random().toString(36).slice(2, 10)}`;
+    sessionStorage.setItem(key, created);
+    return created;
+  } catch {
+    return `guest_${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
 export function generateRoomCode(): string {
   const adjectives = ['sunny', 'peachy', 'honey', 'citrus', 'cozy', 'ginger', 'coral'];
   const nouns = ['cat', 'confetti', 'heart', 'wish', 'card', 'spark', 'toast'];
@@ -114,7 +129,7 @@ function sanitizePagesForFirestore(
       : [
           createPageFromLayout('cover-letter', {
             id: 'pg-cover',
-            title: 'Cover Letter',
+            title: 'Page 1',
             palette: fallbackCard.palette,
             font: fallbackCard.font,
             pattern: fallbackCard.pattern || 'dots',
@@ -122,11 +137,11 @@ function sanitizePagesForFirestore(
             headline: fallbackCard.headline,
             body: fallbackCard.message,
             footerNote: fallbackCard.sender,
-            photoPreset: fallbackCard.photoPreset || 'cake-art',
+            photoPreset: fallbackCard.photoPreset || 'none',
             photoUrl: fallbackCard.photoUrl || '',
             photoCaption: fallbackCard.photoCaption || '',
             photoFrame: fallbackCard.photoFrame || 'polaroid',
-            songPreset: fallbackCard.songPreset || 'happy-birthday',
+            songPreset: fallbackCard.songPreset || 'none',
             songUrl: fallbackCard.songUrl || '',
             songTitle: fallbackCard.songTitle || '',
             songArtist: fallbackCard.songArtist || '',
@@ -195,11 +210,11 @@ function sanitizeCardPayloadForCreate(
     message: (card.message || '').slice(0, 50000),
     sender: (card.sender || '').slice(0, 1000),
     dateLabel: (card.dateLabel || '').slice(0, 200),
-    photoPreset: card.photoPreset || 'cake-art',
+    photoPreset: card.photoPreset || 'none',
     photoUrl: sanitizeOptionalHttpUrl(card.photoUrl),
     photoCaption: (card.photoCaption || '').slice(0, 300),
     photoFrame: card.photoFrame || 'polaroid',
-    songPreset: card.songPreset || 'happy-birthday',
+    songPreset: card.songPreset || 'none',
     songUrl: sanitizeOptionalHttpUrl(card.songUrl),
     songTitle: (card.songTitle || '').slice(0, 200),
     songArtist: (card.songArtist || '').slice(0, 200),
@@ -241,8 +256,10 @@ export function usePotpotRoom({
   const [users, setUsers] = useState<CollaboratorPresence[]>([]);
   const [existsInCloud, setExistsInCloud] = useState(false);
   const [isRoomSynced, setIsRoomSynced] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [lastBurst, setLastBurst] = useState<EffectBurstPayload | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const guestPresenceIdRef = useRef<string>(getGuestPresenceId());
 
   const cardRef = useRef(card);
   cardRef.current = card;
@@ -512,8 +529,12 @@ export function usePotpotRoom({
           });
 
           // Detect remote burst triggers
+          const activeUid =
+            authUserRef.current && authUserRef.current.emailVerified
+              ? authUserRef.current.uid
+              : guestPresenceIdRef.current;
           const burstId = typeof data.burstId === 'string' ? data.burstId : '';
-          if (burstId && uid !== authUserRef.current?.uid) {
+          if (burstId && uid !== activeUid) {
             const prevBurst = lastBurstSeenRef.current.get(uid);
             if (prevBurst !== undefined && prevBurst !== burstId) {
               setLastBurst({
@@ -541,6 +562,12 @@ export function usePotpotRoom({
     return unsubscribe;
   }, [authReady, existsInCloud, roomId]);
 
+  const getActiveActorId = useCallback(() => {
+    const user = authUserRef.current;
+    if (user && user.emailVerified) return user.uid;
+    return guestPresenceIdRef.current;
+  }, []);
+
   const writePresence = useCallback(
     async (overrides?: {
       name?: string;
@@ -553,12 +580,12 @@ export function usePotpotRoom({
       burstId?: string;
       burstWithMeow?: boolean;
     }) => {
-      const user = authUserRef.current;
-      if (!user || !user.emailVerified || !existsInCloudRef.current) return;
+      if (!existsInCloudRef.current) return;
+      const actorId = getActiveActorId();
 
-      const presencePath = `cards/${roomId}/presence/${user.uid}`;
+      const presencePath = `cards/${roomId}/presence/${actorId}`;
       const payload = {
-        userId: user.uid,
+        userId: actorId,
         name: (overrides?.name ?? myNameRef.current).trim().slice(0, 60) || 'Friend',
         color: /^#[0-9a-fA-F]{6}$/.test(overrides?.color ?? myColorRef.current)
           ? (overrides?.color ?? myColorRef.current)
@@ -576,44 +603,41 @@ export function usePotpotRoom({
       };
 
       try {
-        await setDoc(doc(db, 'cards', roomId, 'presence', user.uid), payload);
-      } catch (error) {
-        handleFirestoreError(error, OperationType.WRITE, presencePath);
+        await setDoc(doc(db, 'cards', roomId, 'presence', actorId), payload);
+      } catch {
+        // Best-effort presence sync
       }
     },
-    [roomId]
+    [getActiveActorId, roomId]
   );
 
-  // Register presence when signed in & cloud room exists
+  // Register presence when cloud room exists (works for guests & signed-in users)
   useEffect(() => {
-    if (!authReady || !authUser?.emailVerified || !existsInCloud) return;
+    if (!authReady || !existsInCloud) return;
+    const actorId = getActiveActorId();
     void writePresence({ cursorActive: false });
 
     return () => {
-      const user = authUserRef.current;
-      if (user && existsInCloudRef.current) {
-        deleteDoc(doc(db, 'cards', roomId, 'presence', user.uid)).catch(() => {
+      if (existsInCloudRef.current) {
+        deleteDoc(doc(db, 'cards', roomId, 'presence', actorId)).catch(() => {
           // Best-effort cleanup on room leave
         });
       }
     };
-  }, [authReady, authUser?.uid, authUser?.emailVerified, existsInCloud, roomId, writePresence]);
+  }, [authReady, authUser?.uid, authUser?.emailVerified, existsInCloud, getActiveActorId, roomId, writePresence]);
 
-  // Ensure card exists in Firestore before updating
+  // Ensure card exists in Firestore before updating (open to anyone without signing in)
   const ensureCloudCardExists = useCallback(
     async (baseCard: CardDocument): Promise<boolean> => {
-      const user = authUserRef.current;
-      if (!user || !user.emailVerified) {
-        setAuthNotice('Sign in with Google to save and collaborate live with friends.');
-        return false;
-      }
       if (existsInCloudRef.current) return true;
+      const user = authUserRef.current;
+      const ownerId = user && user.emailVerified ? user.uid : 'guest';
 
       const cardPath = `cards/${roomId}`;
       try {
         await setDoc(
           doc(db, 'cards', roomId),
-          sanitizeCardPayloadForCreate(baseCard, user.uid, roomId)
+          sanitizeCardPayloadForCreate(baseCard, ownerId, roomId)
         );
         setExistsInCloud(true);
         existsInCloudRef.current = true;
@@ -634,15 +658,11 @@ export function usePotpotRoom({
     const patch = pendingPatchRef.current;
     if (Object.keys(patch).length === 0) return;
     pendingPatchRef.current = {};
-
-    const user = authUserRef.current;
-    if (!user || !user.emailVerified) {
-      setAuthNotice('Sign in with Google to save edits to the shared cloud room.');
-      return;
-    }
+    setSaveStatus('saving');
 
     if (!existsInCloudRef.current) {
       await ensureCloudCardExists(cardRef.current);
+      setSaveStatus('saved');
       return;
     }
 
@@ -691,7 +711,7 @@ export function usePotpotRoom({
     if (needsMediaBackfillRef.current) {
       const current = cardRef.current;
       if (updatePayload.photoPreset === undefined)
-        updatePayload.photoPreset = current.photoPreset || 'cake-art';
+        updatePayload.photoPreset = current.photoPreset || 'none';
       if (updatePayload.photoUrl === undefined)
         updatePayload.photoUrl = sanitizeOptionalHttpUrl(current.photoUrl);
       if (updatePayload.photoCaption === undefined)
@@ -699,7 +719,7 @@ export function usePotpotRoom({
       if (updatePayload.photoFrame === undefined)
         updatePayload.photoFrame = current.photoFrame || 'polaroid';
       if (updatePayload.songPreset === undefined)
-        updatePayload.songPreset = current.songPreset || 'happy-birthday';
+        updatePayload.songPreset = current.songPreset || 'none';
       if (updatePayload.songUrl === undefined)
         updatePayload.songUrl = sanitizeOptionalHttpUrl(current.songUrl);
       if (updatePayload.songTitle === undefined)
@@ -714,7 +734,9 @@ export function usePotpotRoom({
     try {
       await updateDoc(doc(db, 'cards', roomId), updatePayload);
       needsMediaBackfillRef.current = false;
+      setSaveStatus('saved');
     } catch (error) {
+      setSaveStatus('idle');
       handleFirestoreError(error, OperationType.UPDATE, cardPath);
     }
   }, [ensureCloudCardExists, roomId]);
@@ -911,7 +933,7 @@ export function usePotpotRoom({
 
   const moveCursor = useCallback(
     (x: number, y: number, active: boolean, field?: string | null) => {
-      if (!authUserRef.current?.emailVerified || !existsInCloudRef.current) return;
+      if (!existsInCloudRef.current) return;
       const now = performance.now();
       if (active && now - lastCursorSentAtRef.current < 450) return;
       lastCursorSentAtRef.current = now;
@@ -931,7 +953,7 @@ export function usePotpotRoom({
       if (field === null) {
         void flushPendingPatch();
       }
-      if (authUserRef.current?.emailVerified && existsInCloudRef.current) {
+      if (existsInCloudRef.current) {
         void writePresence({ typingField: field ?? '', cursorActive: Boolean(field) });
       }
     },
@@ -961,26 +983,43 @@ export function usePotpotRoom({
     [patchCard]
   );
 
+  const uploadMessageNow = useCallback(async (): Promise<boolean> => {
+    setSaveStatus('saving');
+    if (Object.keys(pendingPatchRef.current).length > 0) {
+      await flushPendingPatch();
+    } else if (!existsInCloudRef.current) {
+      await ensureCloudCardExists(cardRef.current);
+    } else {
+      // Force full current card sync so uploaded message is immediately persisted
+      const current = cardRef.current;
+      try {
+        await updateDoc(doc(db, 'cards', roomId), {
+          recipient: (current.recipient || '').slice(0, 1000),
+          headline: (current.headline || '').slice(0, 1000),
+          message: (current.message || '').slice(0, 50000),
+          sender: (current.sender || '').slice(0, 1000),
+          dateLabel: (current.dateLabel || '').slice(0, 200),
+          pages: sanitizePagesForFirestore(current.pages, current),
+          stickers: toValidStickers(current.stickers || []),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (error) {
+        setSaveStatus('idle');
+        handleFirestoreError(error, OperationType.UPDATE, `cards/${roomId}`);
+      }
+    }
+    setSaveStatus('saved');
+    return true;
+  }, [ensureCloudCardExists, flushPendingPatch, roomId]);
+
   const addWish = useCallback(
     async (text: string) => {
       const trimmed = text.trim();
       if (!trimmed) return;
 
       const user = authUserRef.current;
+      const authorId = user && user.emailVerified ? user.uid : 'guest';
       const wishId = generateId('wish');
-      const localWish: GuestWish = {
-        id: wishId,
-        author: myNameRef.current || 'Friend',
-        text: trimmed,
-        color: myColorRef.current,
-        createdAt: Date.now(),
-      };
-
-      if (!user || !user.emailVerified) {
-        setWishes((prev) => [localWish, ...prev]);
-        setAuthNotice('Sign in with Google to save your wish to the shared card.');
-        return;
-      }
 
       const ready = await ensureCloudCardExists(cardRef.current);
       if (!ready) return;
@@ -989,7 +1028,7 @@ export function usePotpotRoom({
       try {
         await setDoc(doc(db, 'cards', roomId, 'wishes', wishId), {
           id: wishId,
-          authorId: user.uid,
+          authorId,
           authorName: (myNameRef.current || 'Friend').slice(0, 60),
           authorColor: /^#[0-9a-fA-F]{6}$/.test(myColorRef.current)
             ? myColorRef.current
@@ -1039,7 +1078,7 @@ export function usePotpotRoom({
         withMeow,
       });
 
-      if (authUserRef.current?.emailVerified && existsInCloudRef.current) {
+      if (existsInCloudRef.current) {
         void writePresence({
           cursorX: x,
           cursorY: y,
@@ -1058,19 +1097,16 @@ export function usePotpotRoom({
       const nextId = generateRoomCode();
       const freshCard = buildDefaultCard(nextId, occasion, template);
       const user = authUserRef.current;
+      const ownerId = user && user.emailVerified ? user.uid : 'guest';
 
-      if (user && user.emailVerified) {
-        const cardPath = `cards/${nextId}`;
-        try {
-          await setDoc(
-            doc(db, 'cards', nextId),
-            sanitizeCardPayloadForCreate(freshCard, user.uid, nextId)
-          );
-        } catch (error) {
-          handleFirestoreError(error, OperationType.CREATE, cardPath);
-        }
-      } else {
-        setAuthNotice('Sign in with Google to save and share this new room live.');
+      const cardPath = `cards/${nextId}`;
+      try {
+        await setDoc(
+          doc(db, 'cards', nextId),
+          sanitizeCardPayloadForCreate(freshCard, ownerId, nextId)
+        );
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, cardPath);
       }
 
       return nextId;
@@ -1083,8 +1119,8 @@ export function usePotpotRoom({
     try {
       const q = query(
         collection(db, 'cards'),
-        where('isShowcase', '==', true),
-        limit(9)
+        where('isPublic', '==', true),
+        limit(24)
       );
       const snap = await getDocs(q);
       const cloudCards: CardDocument[] = snap.docs.map((d) => {
@@ -1101,6 +1137,8 @@ export function usePotpotRoom({
           version: 1,
         } as CardDocument;
       });
+      cloudCards.sort((a, b) => b.updatedAt - a.updatedAt);
+
       const merged = [...cloudCards];
       for (const b of builtIn) {
         if (!merged.some((m) => m.roomId === b.roomId)) {
@@ -1118,7 +1156,7 @@ export function usePotpotRoom({
     wishes,
   };
 
-  const selfId = authUser?.uid || 'local-guest';
+  const selfId = getActiveActorId();
   const otherUsers = users.filter((u) => u.socketId !== selfId);
 
   return {
@@ -1147,6 +1185,7 @@ export function usePotpotRoom({
     connected: isRoomSynced,
     existsInCloud,
     isRoomSynced,
+    saveStatus,
     lastBurst,
     signInWithGoogle,
     signOutUser,
@@ -1160,6 +1199,7 @@ export function usePotpotRoom({
     setTypingField,
     upsertSticker,
     removeSticker,
+    uploadMessageNow,
     addWish,
     removeWish,
     triggerBurst,
